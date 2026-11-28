@@ -5,6 +5,9 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 PLATFORM="${1:?Usage: external.sh <linux|kindlehf>}"
 
+LOG_PREFIX="external"
+
+source "$ROOT/scripts/common.sh"
 source "$ROOT/scripts/env.sh" "$PLATFORM"
 
 DOWNLOADS="$ROOT/build/downloads"
@@ -23,15 +26,6 @@ export PKG_CONFIG_LIBDIR="$PREFIX/lib/pkgconfig:$PREFIX/share/pkgconfig"
 # --------------------------------------------------
 # Utility functions
 # --------------------------------------------------
-
-log() {
-    printf '[external] %s\n' "$*" >&2
-}
-
-fail() {
-    log "ERROR: $*"
-    exit 1
-}
 
 verify_checksum() {
     local archive="$1"
