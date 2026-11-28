@@ -13,13 +13,6 @@ usage() {
 Usage: patches.sh COMMAND [ARG]
   apply [--replace]  Apply exported patches; preserve existing work
   export            Export downstream commits
-  list              List downstream commits
-  status            Show branch and working tree status
-  show SHA          Show a downstream commit
-  fixup SHA         Commit staged changes as a fixup
-  amend             Amend latest commit with staged changes
-  squash            Autosquash fixup commits
-  edit              Interactive rebase of patch stack
   help              Show this help
 HELP
 }
@@ -85,12 +78,6 @@ export_patches() (
     log "Exported ${#generated[@]} patches"
 )
 
-require_commit() {
-    local sha
-    sha="$(g rev-parse --verify "$1^{commit}")" || fail 'Unknown commit'
-    [[ "$sha" != "$BASE" ]] && g merge-base --is-ancestor "$BASE" "$sha" && g merge-base --is-ancestor "$sha" HEAD || fail 'Commit is not in downstream stack'
-}
-
 cmd="${1:-help}"
 
 if (($#)); then
@@ -114,36 +101,6 @@ apply)
     apply_patches "$@"
     ;;
 export) export_patches ;;
-status) g status --short --branch ;;
-list)
-    check_stack
-    g log --reverse --oneline "$BASE..HEAD"
-    ;;
-show)
-    check_stack
-    require_commit "${1:?Specify commit}"
-    g show "$1"
-    ;;
-fixup)
-    check_stack
-    require_commit "${1:?Specify commit}"
-    g commit --fixup="$1"
-    ;;
-amend)
-    check_stack
-    [[ "$(g rev-parse HEAD)" != "$BASE" ]] || fail 'No downstream commit'
-    g commit --amend --no-edit
-    ;;
-squash)
-    clean
-    check_stack
-    GIT_SEQUENCE_EDITOR=true g rebase -i --autosquash "$BASE"
-    ;;
-edit)
-    clean
-    check_stack
-    g rebase -i "$BASE"
-    ;;
 *)
     usage >&2
     exit 1
