@@ -13,9 +13,9 @@ while read -r name url revision extra || [[ -n "$name" ]]; do
         exit 1
     fi
 
-    source_dir="$ROOT/build/$name"
+    source_dir="$ROOT/build/sources/$name"
 
-    printf '=> Cloning %s into %s' "$name" "$source_dir"
+    printf '=> Cloning %s into %s\n' "$name" "$source_dir"
 
     git init --quiet "$source_dir"
     git -C "$source_dir" fetch --depth=1 "$url" "$revision"
