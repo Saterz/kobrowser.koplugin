@@ -37,6 +37,12 @@ kindlehf)
     ;;
 esac
 
+CC="$(command -v "$CC")"
+CXX="$(command -v "$CXX")"
+AR="$(command -v "$AR")"
+RANLIB="$(command -v "$RANLIB")"
+STRIP="$(command -v "$STRIP")"
+
 export HOST
 HOST="$("$CC" -dumpmachine)"
 
