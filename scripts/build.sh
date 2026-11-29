@@ -14,7 +14,7 @@ SOURCE="$ROOT/build/sources/netsurf"
 WORK="$ROOT/build/$PLATFORM/work/netsurf"
 DEST="$ROOT/dest/$PLATFORM"
 
-FRONTEND=monkey
+FRONTEND=kobrowser
 JOBS="${JOBS:-$(nproc)}"
 
 # --------------------------------------------------
@@ -67,27 +67,22 @@ make -C "$WORK" \
     BUILD_CC=gcc \
     STRIP="$STRIP" \
     PREFIX="$PREFIX" \
-    PKG_CONFIG="pkg-config --static" \
-    NETSURF_USE_JPEGXL=NO \
-    NETSURF_USE_NSSVG=NO \
-    NETSURF_USE_ROSPRITE=NO \
-    NETSURF_USE_HARU_PDF=NO \
-    NETSURF_MONKEY_RESOURCES=./res/
+    PKG_CONFIG="pkg-config --static"
 
 # --------------------------------------------------
 # Package executable and resources
 # --------------------------------------------------
 
-[[ -f "$WORK/nsmonkey" ]] ||
+[[ -f "$WORK/nskobrowser" ]] ||
     fail "NetSurf executable was not generated"
 
 log "Copying executable and resources"
 
-install -m 755 "$WORK/nsmonkey" "$DEST/nsmonkey"
+install -m 755 "$WORK/nskobrowser" "$DEST/nskobrowser"
 
 mkdir -p "$DEST/res"
 
-cp -a "$WORK/frontends/monkey/res/." "$DEST/res/"
+cp -a "$WORK/frontends/kobrowser/res/." "$DEST/res/"
 
 log "NetSurf built successfully"
-log "Executable: $DEST/nsmonkey"
+log "Executable: $DEST/nskobrowser"
