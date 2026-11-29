@@ -11,6 +11,7 @@ local WidgetContainer = require("ui/widget/container/widgetcontainer")
 local _ = require("gettext")
 
 local Browser = require("kb_browser")
+local NetSurfClient = require("kb_netsurf_client")
 
 local KOBrowser = WidgetContainer:extend {
     name = "KOBrowser",
@@ -40,7 +41,22 @@ function KOBrowser:addToMainMenu(menu_items)
 end
 
 function KOBrowser:onKOBrowser()
-    UIManager:show(Browser:new {}, "ui")
+    local netsurf, err = NetSurfClient:new()
+    if not netsurf then
+        UIManager:show(InfoMessage:new {
+            text = _("Could not start NetSurf.") .. "\n" .. tostring(err),
+        })
+        return
+    end
+    self.netsurf = netsurf
+    UIManager:show(Browser:new { netsurf = netsurf }, "ui")
+end
+
+function KOBrowser:onExit()
+	if self.netsurf then
+        self.netsurf:stop(true)
+		self.netsurf = nil
+	end
 end
 
 -- KOReader will call this function when users choose to delete the plugin's settings.

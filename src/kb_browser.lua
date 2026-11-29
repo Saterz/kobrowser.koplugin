@@ -14,6 +14,11 @@ local SearchBar = require("ui/kb_searchbar")
 local ToolbarButton = require("ui/kb_toolbar_button")
 local WebViewport = require("ui/kb_web_viewport")
 
+---@class Browser
+---@field new function
+---@field netsurf table
+---@field moveFocusTo function
+---@field key_events table
 local Browser = FocusManager:extend {
     covers_fullscreen = true
 }
@@ -99,6 +104,12 @@ end
 function Browser:onClose()
     UIManager:close(self, "ui")
     return true
+end
+
+function Browser:onCloseWidget()
+	if self.netsurf then
+		self.netsurf:stop()
+	end
 end
 
 return Browser
