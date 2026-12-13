@@ -2,17 +2,17 @@
 
 set -euo pipefail
 
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 PLATFORM="${1:?Usage: external.sh <linux|kindlehf>}"
 
 LOG_PREFIX="external"
+BUILD_SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-source "$ROOT/scripts/common.sh"
-source "$ROOT/scripts/env.sh" "$PLATFORM"
+source "$BUILD_SCRIPT_DIR/../common.sh"
+source "$ROOT/scripts/lib/target-env.sh" "$PLATFORM"
 
 DOWNLOADS="$ROOT/build/downloads"
 WORK="$ROOT/build/$PLATFORM/work"
-LOCKFILE="$ROOT/external.lock"
+LOCKFILE="$ROOT/third-party.lock"
 STAMP="$PREFIX/.external-build"
 
 JOBS="${JOBS:-$(nproc)}"
@@ -108,6 +108,8 @@ build_cmake() {
 # Dependency-specific build functions
 # --------------------------------------------------
 
+source "$ROOT/scripts/lib/build/recipes/openssl.sh"
+
 build_zlib() {
     ./configure \
         --prefix="$PREFIX" \
@@ -115,43 +117,6 @@ build_zlib() {
 
     make -j"$JOBS"
     make install
-}
-
-build_openssl() {
-    local openssl_target
-
-    case "$PLATFORM" in
-    linux)
-        case "$HOST" in
-        x86_64-*)
-            openssl_target="linux-x86_64"
-            ;;
-        aarch64-*)
-            openssl_target="linux-aarch64"
-            ;;
-        *)
-            fail "Unsupported OpenSSL host: $HOST"
-            ;;
-        esac
-        ;;
-    kindlehf)
-        openssl_target="linux-armv4"
-        ;;
-    *)
-        fail "Unsupported platform: $PLATFORM"
-        ;;
-    esac
-
-    ./Configure "$openssl_target" \
-        --prefix="$PREFIX" \
-        --libdir=lib \
-        --openssldir=/etc/ssl \
-        no-shared \
-        no-tests \
-        no-module
-
-    make -j"$JOBS"
-    make install_sw
 }
 
 build_libpng() {
@@ -377,7 +342,7 @@ FINGERPRINT="$(
     {
         cat "$LOCKFILE"
         cat "${BASH_SOURCE[0]}"
-        cat "$ROOT/scripts/env.sh"
+        cat "$ROOT/scripts/lib/target-env.sh"
         cat "$ROOT/toolchains.lock"
 
         printf '%s\n' \

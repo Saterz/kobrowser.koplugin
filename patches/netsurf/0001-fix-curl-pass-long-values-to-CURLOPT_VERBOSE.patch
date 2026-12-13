@@ -4,14 +4,16 @@ Date: Sat, 28 Nov 2026 19:12:04 +0300
 Subject: [PATCH 1/2] fix(curl): pass long values to CURLOPT_VERBOSE
 
 ---
- content/fetchers/curl.c | 4 ++--
+ content/fetchers/curl.c |    4 	2 +	2 -	0 !
  1 file changed, 2 insertions(+), 2 deletions(-)
 
-diff --git a/content/fetchers/curl.c b/content/fetchers/curl.c
-index a9e4320..e99f9c3 100644
---- a/content/fetchers/curl.c
-+++ b/content/fetchers/curl.c
-@@ -2056,9 +2056,9 @@ nserror fetch_curl_register(void)
+Index: netsurf/content/fetchers/curl.c
+===================================================================
+--- netsurf.orig/content/fetchers/curl.c
++++ netsurf/content/fetchers/curl.c
+@@ -2054,13 +2054,13 @@ nserror fetch_curl_register(void)
+ 	}
+ 
  	SETOPT(CURLOPT_ERRORBUFFER, fetch_error_buffer);
  	SETOPT(CURLOPT_DEBUGFUNCTION, fetch_curl_debug);
  	if (nsoption_bool(suppress_curl_debug)) {
@@ -23,3 +25,5 @@ index a9e4320..e99f9c3 100644
  	}
  
  	/* Currently we explode if curl uses HTTP2, so force 1.1. */
+ 	SETOPT(CURLOPT_HTTP_VERSION, CURL_HTTP_VERSION_1_1);
+ 

@@ -2,3 +2,4 @@
 build/
 dest/
 src/netsurf/
+!scripts/lib/build/

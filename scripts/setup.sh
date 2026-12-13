@@ -5,6 +5,8 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 LOCKFILE="$ROOT/netsurf.lock"
 
+source "$ROOT/scripts/lib/common.sh"
+
 while read -r name url revision extra || [[ -n "$name" ]]; do
     [[ -z "$name" || "$name" == \#* ]] && continue
 
@@ -20,12 +22,13 @@ while read -r name url revision extra || [[ -n "$name" ]]; do
     git init --quiet "$source_dir"
     git -C "$source_dir" fetch --depth=1 "$url" "$revision"
 
-    if [[ "$name" == "netsurf" ]]; then
-        bash "$ROOT/scripts/patches.sh" apply
-    else
-        [[ -z "$(git -C "$source_dir" status --porcelain)" ]] ||
-            fail "Uncommitted changes in $name"
+    [[ -z "$(git -C "$source_dir" status --porcelain)" ]] ||
+        fail "Uncommitted changes in $name"
 
-        git -C "$source_dir" checkout --detach "$revision"
+    git -C "$source_dir" checkout --detach "$revision"
+
+    if [[ "$name" == "netsurf" ]]; then
+        source "$ROOT/scripts/dev-env.sh"
+        kb push -a
     fi
 done <"$LOCKFILE"

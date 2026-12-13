@@ -4,40 +4,40 @@ Date: Sun, 29 Nov 2026 10:32:07 +0300
 Subject: [PATCH 2/2] feat: Implement custom KOBrowser frontend
 
 ---
- frontends/Makefile.hts                   |    2 +-
- frontends/kobrowser/401login.c           |  223 ++
- frontends/kobrowser/401login.h           |   39 +
- frontends/kobrowser/Makefile             |   73 +
- frontends/kobrowser/Makefile.defaults    |   14 +
- frontends/kobrowser/Makefile.tools       |   15 +
- frontends/kobrowser/bitmap.c             |  128 +
- frontends/kobrowser/bitmap.h             |   24 +
- frontends/kobrowser/browser.c            |  802 ++++++
- frontends/kobrowser/browser.h            |   50 +
- frontends/kobrowser/download.c           |   95 +
- frontends/kobrowser/fetch.c              |   53 +
- frontends/kobrowser/fetch.h              |   24 +
- frontends/kobrowser/filetype.c           |  235 ++
- frontends/kobrowser/filetype.h           |   22 +
- frontends/kobrowser/ipc.c                |  156 ++
- frontends/kobrowser/ipc.h                |   29 +
- frontends/kobrowser/layout.c             |  117 +
- frontends/kobrowser/layout.h             |   24 +
- frontends/kobrowser/main.c               |  586 ++++
- frontends/kobrowser/options.h            |   39 +
- frontends/kobrowser/output.c             |   53 +
- frontends/kobrowser/output.h             |   35 +
- frontends/kobrowser/plot.c               |  267 ++
- frontends/kobrowser/plot.h               |   26 +
- frontends/kobrowser/rpc.c                |  144 +
- frontends/kobrowser/rpc.h                |   13 +
- frontends/kobrowser/schedule.c           |  217 ++
- frontends/kobrowser/schedule.h           |   48 +
- frontends/kobrowser/vendor/cjson/LICENSE |   20 +
- frontends/kobrowser/vendor/cjson/cJSON.c | 3191 ++++++++++++++++++++++
- frontends/kobrowser/vendor/cjson/cJSON.h |  306 +++
- utils/nsoption.c                         |    2 +
- utils/nsoption.h                         |    2 +
+ frontends/Makefile.hts                   |    2 	1 +	1 -	0 !
+ frontends/kobrowser/401login.c           |  223 	223 +	0 -	0 !
+ frontends/kobrowser/401login.h           |   39 	39 +	0 -	0 !
+ frontends/kobrowser/Makefile             |   73 	73 +	0 -	0 !
+ frontends/kobrowser/Makefile.defaults    |   14 	14 +	0 -	0 !
+ frontends/kobrowser/Makefile.tools       |   15 	15 +	0 -	0 !
+ frontends/kobrowser/bitmap.c             |  128 	128 +	0 -	0 !
+ frontends/kobrowser/bitmap.h             |   24 	24 +	0 -	0 !
+ frontends/kobrowser/browser.c            |  802 	802 +	0 -	0 !
+ frontends/kobrowser/browser.h            |   50 	50 +	0 -	0 !
+ frontends/kobrowser/download.c           |   95 	95 +	0 -	0 !
+ frontends/kobrowser/fetch.c              |   53 	53 +	0 -	0 !
+ frontends/kobrowser/fetch.h              |   24 	24 +	0 -	0 !
+ frontends/kobrowser/filetype.c           |  235 	235 +	0 -	0 !
+ frontends/kobrowser/filetype.h           |   22 	22 +	0 -	0 !
+ frontends/kobrowser/ipc.c                |  156 	156 +	0 -	0 !
+ frontends/kobrowser/ipc.h                |   29 	29 +	0 -	0 !
+ frontends/kobrowser/layout.c             |  117 	117 +	0 -	0 !
+ frontends/kobrowser/layout.h             |   24 	24 +	0 -	0 !
+ frontends/kobrowser/main.c               |  586 	586 +	0 -	0 !
+ frontends/kobrowser/options.h            |   39 	39 +	0 -	0 !
+ frontends/kobrowser/output.c             |   53 	53 +	0 -	0 !
+ frontends/kobrowser/output.h             |   35 	35 +	0 -	0 !
+ frontends/kobrowser/plot.c               |  267 	267 +	0 -	0 !
+ frontends/kobrowser/plot.h               |   26 	26 +	0 -	0 !
+ frontends/kobrowser/rpc.c                |  144 	144 +	0 -	0 !
+ frontends/kobrowser/rpc.h                |   13 	13 +	0 -	0 !
+ frontends/kobrowser/schedule.c           |  217 	217 +	0 -	0 !
+ frontends/kobrowser/schedule.h           |   48 	48 +	0 -	0 !
+ frontends/kobrowser/vendor/cjson/LICENSE |   20 	20 +	0 -	0 !
+ frontends/kobrowser/vendor/cjson/cJSON.c | 3191 	3191 +	0 -	0 !
+ frontends/kobrowser/vendor/cjson/cJSON.h |  306 	306 +	0 -	0 !
+ utils/nsoption.c                         |    2 	2 +	0 -	0 !
+ utils/nsoption.h                         |    2 	2 +	0 -	0 !
  34 files changed, 7073 insertions(+), 1 deletion(-)
  create mode 100644 frontends/kobrowser/401login.c
  create mode 100644 frontends/kobrowser/401login.h
@@ -71,11 +71,13 @@ Subject: [PATCH 2/2] feat: Implement custom KOBrowser frontend
  create mode 100644 frontends/kobrowser/vendor/cjson/cJSON.c
  create mode 100644 frontends/kobrowser/vendor/cjson/cJSON.h
 
-diff --git a/frontends/Makefile.hts b/frontends/Makefile.hts
-index 83c1cfa..759fa2c 100644
---- a/frontends/Makefile.hts
-+++ b/frontends/Makefile.hts
-@@ -115,7 +115,7 @@ else
+Index: netsurf/frontends/Makefile.hts
+===================================================================
+--- netsurf.orig/frontends/Makefile.hts
++++ netsurf/frontends/Makefile.hts
+@@ -113,11 +113,11 @@ else
+     endif
+   endif
  endif
  
  # valid values for the TARGET
@@ -84,11 +86,12 @@ index 83c1cfa..759fa2c 100644
  
  # Check for valid TARGET
  ifeq ($(filter $(VLDTARGET),$(TARGET)),)
-diff --git a/frontends/kobrowser/401login.c b/frontends/kobrowser/401login.c
-new file mode 100644
-index 0000000..9c3b21f
+   $(error Unknown TARGET "$(TARGET)", Must be one of $(VLDTARGET))
+ endif
+Index: netsurf/frontends/kobrowser/401login.c
+===================================================================
 --- /dev/null
-+++ b/frontends/kobrowser/401login.c
++++ netsurf/frontends/kobrowser/401login.c
 @@ -0,0 +1,223 @@
 +/*
 + * Copyright 2011 Daniel Silverstone <dsilvers@digital-scurf.org>
@@ -313,11 +316,10 @@ index 0000000..9c3b21f
 +		moutf(MOUT_ERROR, "LOGIN COMMAND UNKNOWN %s\n", argv[1]);
 +	}
 +}
-diff --git a/frontends/kobrowser/401login.h b/frontends/kobrowser/401login.h
-new file mode 100644
-index 0000000..45a2a1b
+Index: netsurf/frontends/kobrowser/401login.h
+===================================================================
 --- /dev/null
-+++ b/frontends/kobrowser/401login.h
++++ netsurf/frontends/kobrowser/401login.h
 @@ -0,0 +1,39 @@
 +/*
 + * Copyright 2018 Vincent Sanders <vince@netsurf-browser.org>
@@ -358,11 +360,10 @@ index 0000000..45a2a1b
 +void monkey_login_handle_command(int argc, char **argv);
 +
 +#endif
-diff --git a/frontends/kobrowser/Makefile b/frontends/kobrowser/Makefile
-new file mode 100644
-index 0000000..422979a
+Index: netsurf/frontends/kobrowser/Makefile
+===================================================================
 --- /dev/null
-+++ b/frontends/kobrowser/Makefile
++++ netsurf/frontends/kobrowser/Makefile
 @@ -0,0 +1,73 @@
 +#
 +# Makefile for NetSurf kobrowser target
@@ -437,11 +438,10 @@ index 0000000..422979a
 +# ----------------------------------------------------------------------------
 +
 +package-kobrowser:
-diff --git a/frontends/kobrowser/Makefile.defaults b/frontends/kobrowser/Makefile.defaults
-new file mode 100644
-index 0000000..593d130
+Index: netsurf/frontends/kobrowser/Makefile.defaults
+===================================================================
 --- /dev/null
-+++ b/frontends/kobrowser/Makefile.defaults
++++ netsurf/frontends/kobrowser/Makefile.defaults
 @@ -0,0 +1,14 @@
 +# ----------------------------------------------------------------------------
 +# KOBrowser-specific options
@@ -457,11 +457,10 @@ index 0000000..593d130
 +NETSURF_USE_JPEGXL := NO
 +
 +CFLAGS += -O2
-diff --git a/frontends/kobrowser/Makefile.tools b/frontends/kobrowser/Makefile.tools
-new file mode 100644
-index 0000000..5af2306
+Index: netsurf/frontends/kobrowser/Makefile.tools
+===================================================================
 --- /dev/null
-+++ b/frontends/kobrowser/Makefile.tools
++++ netsurf/frontends/kobrowser/Makefile.tools
 @@ -0,0 +1,15 @@
 +# -*- mode: makefile-gmake -*-
 +##
@@ -478,11 +477,10 @@ index 0000000..5af2306
 +  CC := $(wildcard $(GCCSDK_INSTALL_CROSSBIN)/*gcc)
 +  CXX := $(wildcard $(GCCSDK_INSTALL_CROSSBIN)/*g++)
 +endif
-diff --git a/frontends/kobrowser/bitmap.c b/frontends/kobrowser/bitmap.c
-new file mode 100644
-index 0000000..22ae4a9
+Index: netsurf/frontends/kobrowser/bitmap.c
+===================================================================
 --- /dev/null
-+++ b/frontends/kobrowser/bitmap.c
++++ netsurf/frontends/kobrowser/bitmap.c
 @@ -0,0 +1,128 @@
 +/*
 + * Copyright 2011 Daniel Silverstone <dsilvers@digital-scurf.org>
@@ -612,11 +610,10 @@ index 0000000..22ae4a9
 +};
 +
 +struct gui_bitmap_table *kobrowser_bitmap_table = &bitmap_table;
-diff --git a/frontends/kobrowser/bitmap.h b/frontends/kobrowser/bitmap.h
-new file mode 100644
-index 0000000..7dc18db
+Index: netsurf/frontends/kobrowser/bitmap.h
+===================================================================
 --- /dev/null
-+++ b/frontends/kobrowser/bitmap.h
++++ netsurf/frontends/kobrowser/bitmap.h
 @@ -0,0 +1,24 @@
 +/*
 + * Copyright 2015 Vincent Sanders <vince@netsurf-browser.org>
@@ -642,11 +639,10 @@ index 0000000..7dc18db
 +extern struct gui_bitmap_table *kobrowser_bitmap_table;
 +
 +#endif /* NS_MONKEY_BITMAP_H */
-diff --git a/frontends/kobrowser/browser.c b/frontends/kobrowser/browser.c
-new file mode 100644
-index 0000000..041788a
+Index: netsurf/frontends/kobrowser/browser.c
+===================================================================
 --- /dev/null
-+++ b/frontends/kobrowser/browser.c
++++ netsurf/frontends/kobrowser/browser.c
 @@ -0,0 +1,802 @@
 +/*
 + * Copyright 2011 Daniel Silverstone <dsilvers@digital-scurf.org>
@@ -1450,11 +1446,10 @@ index 0000000..041788a
 +};
 +
 +struct gui_window_table *kobrowser_window_table = &window_table;
-diff --git a/frontends/kobrowser/browser.h b/frontends/kobrowser/browser.h
-new file mode 100644
-index 0000000..cfd13ee
+Index: netsurf/frontends/kobrowser/browser.h
+===================================================================
 --- /dev/null
-+++ b/frontends/kobrowser/browser.h
++++ netsurf/frontends/kobrowser/browser.h
 @@ -0,0 +1,50 @@
 +/*
 + * Copyright 2011 Daniel Silverstone <dsilvers@digital-scurf.org>
@@ -1506,11 +1501,10 @@ index 0000000..cfd13ee
 +nserror kobrowser_warn_user(const char *warning, const char *detail);
 +
 +#endif /* NETSURF_KOBROWSER_BROWSER_H */
-diff --git a/frontends/kobrowser/download.c b/frontends/kobrowser/download.c
-new file mode 100644
-index 0000000..6cc1a5f
+Index: netsurf/frontends/kobrowser/download.c
+===================================================================
 --- /dev/null
-+++ b/frontends/kobrowser/download.c
++++ netsurf/frontends/kobrowser/download.c
 @@ -0,0 +1,95 @@
 +/*
 + * Copyright 2011 Daniel Silverstone <dsilvers@digital-scurf.org>
@@ -1607,11 +1601,10 @@ index 0000000..6cc1a5f
 +};
 +
 +struct gui_download_table *kobrowser_download_table = &download_table;
-diff --git a/frontends/kobrowser/fetch.c b/frontends/kobrowser/fetch.c
-new file mode 100644
-index 0000000..56860b0
+Index: netsurf/frontends/kobrowser/fetch.c
+===================================================================
 --- /dev/null
-+++ b/frontends/kobrowser/fetch.c
++++ netsurf/frontends/kobrowser/fetch.c
 @@ -0,0 +1,53 @@
 +/*
 + * Copyright 2014 Vincent Sanders <vince@netsurf-browser.org>
@@ -1666,11 +1659,10 @@ index 0000000..56860b0
 +};
 +
 +struct gui_fetch_table *kobrowser_fetch_table = &fetch_table;
-diff --git a/frontends/kobrowser/fetch.h b/frontends/kobrowser/fetch.h
-new file mode 100644
-index 0000000..1b99eff
+Index: netsurf/frontends/kobrowser/fetch.h
+===================================================================
 --- /dev/null
-+++ b/frontends/kobrowser/fetch.h
++++ netsurf/frontends/kobrowser/fetch.h
 @@ -0,0 +1,24 @@
 +/*
 + * Copyright 2014 Vincent Sanders <vince@netsurf-browser.org>
@@ -1696,11 +1688,10 @@ index 0000000..1b99eff
 +extern struct gui_fetch_table *kobrowser_fetch_table;
 +
 +#endif /* NS_MONKEY_FETCH_H */
-diff --git a/frontends/kobrowser/filetype.c b/frontends/kobrowser/filetype.c
-new file mode 100644
-index 0000000..9bda396
+Index: netsurf/frontends/kobrowser/filetype.c
+===================================================================
 --- /dev/null
-+++ b/frontends/kobrowser/filetype.c
++++ netsurf/frontends/kobrowser/filetype.c
 @@ -0,0 +1,235 @@
 +/*
 + * Copyright 2007 Rob Kendrick <rjek@netsurf-browser.org>
@@ -1937,11 +1928,10 @@ index 0000000..9bda396
 +
 +	return type != NULL ? type : "text/plain";
 +}
-diff --git a/frontends/kobrowser/filetype.h b/frontends/kobrowser/filetype.h
-new file mode 100644
-index 0000000..3c1303a
+Index: netsurf/frontends/kobrowser/filetype.h
+===================================================================
 --- /dev/null
-+++ b/frontends/kobrowser/filetype.h
++++ netsurf/frontends/kobrowser/filetype.h
 @@ -0,0 +1,22 @@
 +/*
 + * Copyright 2007 Rob Kendrick <rjek@netsurf-browser.org>
@@ -1965,11 +1955,10 @@ index 0000000..3c1303a
 +void kobrowser_fetch_filetype_init(const char *mimefile);
 +void kobrowser_fetch_filetype_fin(void);
 +const char *kobrowser_fetch_filetype(const char *unix_path);
-diff --git a/frontends/kobrowser/ipc.c b/frontends/kobrowser/ipc.c
-new file mode 100644
-index 0000000..2bfe351
+Index: netsurf/frontends/kobrowser/ipc.c
+===================================================================
 --- /dev/null
-+++ b/frontends/kobrowser/ipc.c
++++ netsurf/frontends/kobrowser/ipc.c
 @@ -0,0 +1,156 @@
 +#include "ipc.h"
 +
@@ -2127,11 +2116,10 @@ index 0000000..2bfe351
 +
 +	return IPC_SEND_ERROR;
 +}
-diff --git a/frontends/kobrowser/ipc.h b/frontends/kobrowser/ipc.h
-new file mode 100644
-index 0000000..83e2bc6
+Index: netsurf/frontends/kobrowser/ipc.h
+===================================================================
 --- /dev/null
-+++ b/frontends/kobrowser/ipc.h
++++ netsurf/frontends/kobrowser/ipc.h
 @@ -0,0 +1,29 @@
 +#include <stddef.h>
 +
@@ -2162,11 +2150,10 @@ index 0000000..83e2bc6
 +ipc_send(int fd, const char *data, size_t len, size_t *sent);
 +
 +#endif
-diff --git a/frontends/kobrowser/layout.c b/frontends/kobrowser/layout.c
-new file mode 100644
-index 0000000..7e3c081
+Index: netsurf/frontends/kobrowser/layout.c
+===================================================================
 --- /dev/null
-+++ b/frontends/kobrowser/layout.c
++++ netsurf/frontends/kobrowser/layout.c
 @@ -0,0 +1,117 @@
 +/*
 + * Copyright 2011 Daniel Silverstone <dsilvers@digital-scurf.org>
@@ -2285,11 +2272,10 @@ index 0000000..7e3c081
 +};
 +
 +struct gui_layout_table *kobrowser_layout_table = &layout_table;
-diff --git a/frontends/kobrowser/layout.h b/frontends/kobrowser/layout.h
-new file mode 100644
-index 0000000..c9c7362
+Index: netsurf/frontends/kobrowser/layout.h
+===================================================================
 --- /dev/null
-+++ b/frontends/kobrowser/layout.h
++++ netsurf/frontends/kobrowser/layout.h
 @@ -0,0 +1,24 @@
 +/*
 + * Copyright 2016 Vincent Sanders <vince@netsurf-browser.org>
@@ -2315,11 +2301,10 @@ index 0000000..c9c7362
 +extern struct gui_layout_table *kobrowser_layout_table;
 +
 +#endif /* NS_MONKEY_LAYOUT_H */
-diff --git a/frontends/kobrowser/main.c b/frontends/kobrowser/main.c
-new file mode 100644
-index 0000000..95e708e
+Index: netsurf/frontends/kobrowser/main.c
+===================================================================
 --- /dev/null
-+++ b/frontends/kobrowser/main.c
++++ netsurf/frontends/kobrowser/main.c
 @@ -0,0 +1,586 @@
 +#include "vendor/cjson/cJSON.h"
 +#include <stdio.h>
@@ -2907,11 +2892,10 @@ index 0000000..95e708e
 +
 +	return 0;
 +}
-diff --git a/frontends/kobrowser/options.h b/frontends/kobrowser/options.h
-new file mode 100644
-index 0000000..3f8c6c3
+Index: netsurf/frontends/kobrowser/options.h
+===================================================================
 --- /dev/null
-+++ b/frontends/kobrowser/options.h
++++ netsurf/frontends/kobrowser/options.h
 @@ -0,0 +1,39 @@
 +/*
 + * Copyright 2012 Vincent Sanders <vince@netsurf-browser.org>
@@ -2952,11 +2936,10 @@ index 0000000..3f8c6c3
 +NSOPTION_INTEGER(current_theme, 0)
 +
 +
-diff --git a/frontends/kobrowser/output.c b/frontends/kobrowser/output.c
-new file mode 100644
-index 0000000..6e6f345
+Index: netsurf/frontends/kobrowser/output.c
+===================================================================
 --- /dev/null
-+++ b/frontends/kobrowser/output.c
++++ netsurf/frontends/kobrowser/output.c
 @@ -0,0 +1,53 @@
 +/*
 + * Copyright 2018 Vincent Sanders <vince@nexturf-browser.org>
@@ -3011,11 +2994,10 @@ index 0000000..6e6f345
 +
 +	return res + 1;
 +}
-diff --git a/frontends/kobrowser/output.h b/frontends/kobrowser/output.h
-new file mode 100644
-index 0000000..73c6459
+Index: netsurf/frontends/kobrowser/output.h
+===================================================================
 --- /dev/null
-+++ b/frontends/kobrowser/output.h
++++ netsurf/frontends/kobrowser/output.h
 @@ -0,0 +1,35 @@
 +/*
 + * Copyright 2018 Vincent Sanders <vince@netsurf-browser.org>
@@ -3052,11 +3034,10 @@ index 0000000..73c6459
 +int moutf(enum kobrowser_output_type mout_type, const char *fmt, ...);
 +
 +#endif
-diff --git a/frontends/kobrowser/plot.c b/frontends/kobrowser/plot.c
-new file mode 100644
-index 0000000..856dbe6
+Index: netsurf/frontends/kobrowser/plot.c
+===================================================================
 --- /dev/null
-+++ b/frontends/kobrowser/plot.c
++++ netsurf/frontends/kobrowser/plot.c
 @@ -0,0 +1,267 @@
 +/*
 + * Copyright 2011 Daniel Silverstone <dsilvers@digital-scurf.org>
@@ -3325,11 +3306,10 @@ index 0000000..856dbe6
 +};
 +
 +const struct plotter_table* kobrowser_plotters = &plotters;
-diff --git a/frontends/kobrowser/plot.h b/frontends/kobrowser/plot.h
-new file mode 100644
-index 0000000..9db15e4
+Index: netsurf/frontends/kobrowser/plot.h
+===================================================================
 --- /dev/null
-+++ b/frontends/kobrowser/plot.h
++++ netsurf/frontends/kobrowser/plot.h
 @@ -0,0 +1,26 @@
 +/*
 + * Copyright 2016 Vincent Sanders <vince@netsurf-browser.org>
@@ -3357,11 +3337,10 @@ index 0000000..9db15e4
 +extern const struct plotter_table *kobrowser_plotters;
 +
 +#endif
-diff --git a/frontends/kobrowser/rpc.c b/frontends/kobrowser/rpc.c
-new file mode 100644
-index 0000000..17d694a
+Index: netsurf/frontends/kobrowser/rpc.c
+===================================================================
 --- /dev/null
-+++ b/frontends/kobrowser/rpc.c
++++ netsurf/frontends/kobrowser/rpc.c
 @@ -0,0 +1,144 @@
 +#include "rpc.h"
 +
@@ -3507,11 +3486,10 @@ index 0000000..17d694a
 +	cJSON_Delete(response);
 +	return *reply ? 1 : -1;
 +}
-diff --git a/frontends/kobrowser/rpc.h b/frontends/kobrowser/rpc.h
-new file mode 100644
-index 0000000..ed5b30e
+Index: netsurf/frontends/kobrowser/rpc.h
+===================================================================
 --- /dev/null
-+++ b/frontends/kobrowser/rpc.h
++++ netsurf/frontends/kobrowser/rpc.h
 @@ -0,0 +1,13 @@
 +#include <stdint.h>
 +#include <math.h>
@@ -3526,11 +3504,10 @@ index 0000000..ed5b30e
 +int rpc_handle_message(const char *frame, size_t length, char **reply);
 +
 +#endif
-diff --git a/frontends/kobrowser/schedule.c b/frontends/kobrowser/schedule.c
-new file mode 100644
-index 0000000..1774a5b
+Index: netsurf/frontends/kobrowser/schedule.c
+===================================================================
 --- /dev/null
-+++ b/frontends/kobrowser/schedule.c
++++ netsurf/frontends/kobrowser/schedule.c
 @@ -0,0 +1,217 @@
 +/*
 + * Copyright 2012 Vincent Sanders <vince@netsurf-browser.co.uk>
@@ -3749,11 +3726,10 @@ index 0000000..1774a5b
 +		cur_nscb = cur_nscb->next;
 +	}
 +}
-diff --git a/frontends/kobrowser/schedule.h b/frontends/kobrowser/schedule.h
-new file mode 100644
-index 0000000..5c8525d
+Index: netsurf/frontends/kobrowser/schedule.h
+===================================================================
 --- /dev/null
-+++ b/frontends/kobrowser/schedule.h
++++ netsurf/frontends/kobrowser/schedule.h
 @@ -0,0 +1,48 @@
 +/*
 + * Copyright 2008 Vincent Sanders <vince@simtec.co.uk>
@@ -3803,11 +3779,10 @@ index 0000000..5c8525d
 +void kobrowser_schedule_list(void);
 +
 +#endif
-diff --git a/frontends/kobrowser/vendor/cjson/LICENSE b/frontends/kobrowser/vendor/cjson/LICENSE
-new file mode 100644
-index 0000000..78deb04
+Index: netsurf/frontends/kobrowser/vendor/cjson/LICENSE
+===================================================================
 --- /dev/null
-+++ b/frontends/kobrowser/vendor/cjson/LICENSE
++++ netsurf/frontends/kobrowser/vendor/cjson/LICENSE
 @@ -0,0 +1,20 @@
 +Copyright (c) 2009-2017 Dave Gamble and cJSON contributors
 +
@@ -3829,11 +3804,10 @@ index 0000000..78deb04
 +OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 +THE SOFTWARE.
 +
-diff --git a/frontends/kobrowser/vendor/cjson/cJSON.c b/frontends/kobrowser/vendor/cjson/cJSON.c
-new file mode 100644
-index 0000000..6e4fb0d
+Index: netsurf/frontends/kobrowser/vendor/cjson/cJSON.c
+===================================================================
 --- /dev/null
-+++ b/frontends/kobrowser/vendor/cjson/cJSON.c
++++ netsurf/frontends/kobrowser/vendor/cjson/cJSON.c
 @@ -0,0 +1,3191 @@
 +/*
 +  Copyright (c) 2009-2017 Dave Gamble and cJSON contributors
@@ -7026,11 +7000,10 @@ index 0000000..6e4fb0d
 +    global_hooks.deallocate(object);
 +    object = NULL;
 +}
-diff --git a/frontends/kobrowser/vendor/cjson/cJSON.h b/frontends/kobrowser/vendor/cjson/cJSON.h
-new file mode 100644
-index 0000000..cab5feb
+Index: netsurf/frontends/kobrowser/vendor/cjson/cJSON.h
+===================================================================
 --- /dev/null
-+++ b/frontends/kobrowser/vendor/cjson/cJSON.h
++++ netsurf/frontends/kobrowser/vendor/cjson/cJSON.h
 @@ -0,0 +1,306 @@
 +/*
 +  Copyright (c) 2009-2017 Dave Gamble and cJSON contributors
@@ -7338,11 +7311,13 @@ index 0000000..cab5feb
 +#endif
 +
 +#endif
-diff --git a/utils/nsoption.c b/utils/nsoption.c
-index 54e2b4c..f7261f7 100644
---- a/utils/nsoption.c
-+++ b/utils/nsoption.c
-@@ -78,6 +78,8 @@ static struct nsoption_s defaults[] = {
+Index: netsurf/utils/nsoption.c
+===================================================================
+--- netsurf.orig/utils/nsoption.c
++++ netsurf/utils/nsoption.c
+@@ -76,10 +76,12 @@ static struct nsoption_s defaults[] = {
+ #include "framebuffer/options.h"
+ #elif defined(nsatari)
  #include "atari/options.h"
  #elif defined(nsmonkey)
  #include "monkey/options.h"
@@ -7351,11 +7326,15 @@ index 54e2b4c..f7261f7 100644
  #elif defined(nswin32)
  #include "windows/options.h"
  #elif defined(nsqt)
-diff --git a/utils/nsoption.h b/utils/nsoption.h
-index 134e09e..f7e4a1d 100644
---- a/utils/nsoption.h
-+++ b/utils/nsoption.h
-@@ -146,6 +146,8 @@ enum nsoption_e {
+ #include "qt/options.h"
+ #endif
+Index: netsurf/utils/nsoption.h
+===================================================================
+--- netsurf.orig/utils/nsoption.h
++++ netsurf/utils/nsoption.h
+@@ -144,10 +144,12 @@ enum nsoption_e {
+ #include "framebuffer/options.h"
+ #elif defined(nsatari)
  #include "atari/options.h"
  #elif defined(nsmonkey)
  #include "monkey/options.h"
@@ -7364,3 +7343,5 @@ index 134e09e..f7e4a1d 100644
  #elif defined(nswin32)
  #include "windows/options.h"
  #elif defined(nsqt)
+ #include "qt/options.h"
+ #endif

@@ -1,0 +1,2 @@
+netsurf/0001-fix-curl-pass-long-values-to-CURLOPT_VERBOSE.patch
+netsurf/0002-feat-Implement-custom-KOBrowser-frontend.patch

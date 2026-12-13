@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+LIB_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+source "$LIB_DIR/common.sh"
 
 TARGET="${1:?Specify a target}"
 KOX_ROOT="${KOX_ROOT:-$HOME/x-tools}"

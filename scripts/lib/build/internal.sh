@@ -2,8 +2,12 @@
 
 set -euo pipefail
 
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 PLATFORM="${1:?Usage: internal.sh <linux|kindlehf>}"
+
+LOG_PREFIX="internal"
+BUILD_SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+source "$BUILD_SCRIPT_DIR/../common.sh"
 
 SOURCES="$ROOT/build/sources"
 WORK="$ROOT/build/$PLATFORM/work"
@@ -24,10 +28,6 @@ LIBRARIES=(
     libnspsl
     libnslog
 )
-
-LOG_PREFIX="internal"
-
-source "$ROOT/scripts/common.sh"
 
 # --------------------------------------------------
 # Utility functions
@@ -57,7 +57,7 @@ build_host_tools() (
     unset PKG_CONFIG_PATH PKG_CONFIG_LIBDIR
     unset PKG_CONFIG_SYSROOT_DIR NS_ENV_CC
 
-    source "$ROOT/scripts/env.sh" linux
+    source "$ROOT/scripts/lib/target-env.sh" linux
 
     export PREFIX="$HOST_TOOLS"
     export CPPFLAGS="-I$PREFIX/include"
@@ -132,7 +132,7 @@ build_host_tools
 # Configure target environment
 # --------------------------------------------------
 
-source "$ROOT/scripts/env.sh" "$PLATFORM"
+source "$ROOT/scripts/lib/target-env.sh" "$PLATFORM"
 
 export PKG_CONFIG_PATH=""
 export PKG_CONFIG_LIBDIR="$PREFIX/lib/pkgconfig:$PREFIX/share/pkgconfig"
